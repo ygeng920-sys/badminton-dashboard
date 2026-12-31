@@ -13,144 +13,459 @@ s{display:block;text-decoration:none;border-radius:8px 8px 0 0}.pod s{background
 .ring{width:96px;height:96px;margin:auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 56%,transparent 58%),conic-gradient(var(--car) var(--p),var(--soft) 0);font-size:24px}
 .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;text-align:center}.grid i{border-radius:6px;font-style:normal;font-size:11px;padding:4px 0}
 .cn{background:var(--soft)}.c1{background:var(--car);color:#FAF7F2}.cf{background:#9CA491}.c0{background:#C4A09A}.tag{display:inline-block;background:#C29A62;color:var(--t);border-radius:10px;padding:3px 10px;margin:3px}
-textarea,select{font:inherit;color:var(--t);background:var(--soft);border:0;border-radius:12px;padding:8px}textarea{width:100%;box-sizing:border-box}.line{display:flex;align-items:center;gap:2px;margin:3px 0}.line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line button{padding:5px 8px;margin:0}.seg{display:flex;justify-content:center}.scroll{overflow:auto}.scroll .bars>div{min-width:30px}.sheet{max-height:60vh}table{border-collapse:separate;border-spacing:2px;font-size:12px;text-align:center}th{white-space:nowrap;background:var(--card);position:sticky;left:0}tr:first-child th{top:0;z-index:1}tr:first-child th:first-child{z-index:2}th button{font-size:11px;padding:3px 4px;margin:0}td{min-width:30px;border-radius:4px}.ce{background:var(--soft)}.chk{display:block;margin:6px 3px}.chk input{margin:0 4px 0 0}.prog{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--car)}.bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:16px;padding:8px 12px;box-shadow:0 -2px 10px #0002;z-index:5}.bar b{color:var(--car)}.used{box-shadow:inset 0 0 0 2px var(--b)}.b0{--b:#E0A93B}.b1{--b:#4F7EA8}.b2{--b:#6F8F3F}.grid u{display:block;text-decoration:none;font-size:10px;line-height:1.3;background:var(--b);color:#fff;border-radius:4px;margin:1px 3px 0}.batch{display:flex;gap:8px;margin-top:8px;font-size:12px}.batch b{flex:none;border-radius:6px;padding:1px 6px;height:fit-content}summary{margin:8px 0;color:var(--car)}.cheer{background:#C29A62;border-radius:14px;padding:10px 14px;text-align:center;font-weight:600;margin:8px 0}.split{height:16px;border-radius:8px;background:#8E9BA6;overflow:hidden}.split i{display:block;height:100%;background:#C4A09A}.cp{background:#8E9BA6;color:#FAF7F2}</style></head><body><nav><button data-v="home">榜单</button><button data-v="mine">我的</button><button data-v="adm">群主</button></nav><main id="v"></main><script>const SB={url:'https://eqznqomnzrzjxsugxzeh.supabase.co',key:'sb_publishable_7NkQiHQPPCKDWJtkq0kM9g_WYLpURJX'}; // 填 Supabase 项目地址和 anon key
-const C=['#8E9BA6','#C4A09A','#9CA491','#C29A62','#9C6B4E','#C8AD93'];
-const came=c=>c==='1'||c==='f'||c==='p',day=n=>new Date((n-25569)*864e5).toISOString().slice(0,10),wd=n=>'日一二三四五六'[new Date(day(n)).getUTCDay()];
-const best=(a,n=5)=>a.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,n);
-const OWNER='耿耿'; // 群主不参与免费券
-const pool=(D,m,T)=>D.dates.filter((d,i)=>m.a[i]==='1'&&d<=T&&T-d<90&&!m.spent.includes(d));
-// 首次载入：按原表已兑换过的张数，把当时用掉的场次标记掉
-function init(D){D.m.forEach(m=>{if(m.spent)return;m.spent=[];m.grants=[];let k=0;D.dates.forEach(T=>{if(k<m.acc){const q=pool(D,m,T);if(q.length>=10){m.spent.push(...q.slice(0,10));k++}}})})}
-function award(D,T){D.m.forEach(m=>{if(m.name===OWNER)return;
- m.grants=m.grants.filter(g=>{const ok=g.used.every(d=>m.a[D.dates.indexOf(d)]==='1');if(!ok){m.acc--;m.left--;m.spent=m.spent.filter(d=>!g.used.includes(d))}return ok});
- let q;while((q=pool(D,m,T)).length>=10){const used=q.slice(0,10);m.spent.push(...used);m.grants.push({on:T,used});m.acc++;m.left++}})}
-function build(D){
- const I=D.dates.map((d,i)=>i).filter(i=>D.totals[D.dates[i]]>0||D.m.some(m=>came(m.a[i]))),last=D.dates[I.at(-1)],mon=day(last).slice(0,7);
- const MI=I.filter(i=>day(D.dates[i]).startsWith(mon)),R=I.filter(i=>D.dates[i]>last-90),n=(m,J)=>J.filter(i=>came(m.a[i])).length;
- const head=i=>D.totals[D.dates[i]]??D.m.filter(m=>came(m.a[i])).length;
- const fav=(m,J)=>{const o={};J.forEach(i=>{if(came(m.a[i])){const w=wd(D.dates[i]);o[w]=(o[w]||0)+1}});return best(Object.entries(o),1)[0]};
- const first=D.m.map(m=>I.find(i=>came(m.a[i])));
- const make=(J,span)=>{const months={};J.forEach(i=>{const k=day(D.dates[i]).slice(0,7);months[k]=(months[k]||0)+head(i)});
-  const pairs=[];D.m.forEach((x,j)=>D.m.slice(j+1).forEach(y=>pairs.push([x.name+' × '+y.name,J.filter(i=>came(x.a[i])&&came(y.a[i])).length])));
-  const mile=[],back=[],rate=[];D.m.forEach((m,j)=>{const c=n(m,J),k=[500,200,100,50].find(k=>m.total>=k&&m.total-c<k);if(k)mile.push([m.name,k]);
-   const s=I.filter(i=>came(m.a[i]));const gap=Math.max(0,...J.map(i=>{const p=s.indexOf(i);return p>0?D.dates[i]-D.dates[s[p-1]]:0}));if(gap>60)back.push([m.name,gap]);
-   const all=J.filter(i=>i>=first[j]).length;if(all>=4)rate.push([m.name,Math.round(c/all*100)])});
-  const from=span==='m'?mon+'-01':span==='y'?mon.slice(0,4)+'-01-01':day(last-(span==='q'?90:183)),since=m=>m.join>3000?day(m.join)>=from:span==='y'&&String(m.join)===mon.slice(0,4);
-  const md=x=>x.slice(5).replace('-',''),start=span==='m'?mon+'-01':span==='y'?day(D.dates[J[0]]):day(last-(span==='q'?89:182));
-  const note='统计范围 '+md(start)+'–'+md(day(last))+(span==='m'?'':(start.slice(8)>'01'?'；'+(+start.slice(5,7))+'月只含 '+md(start)+' 起':'')+'；'+(+mon.slice(5))+'月截至 '+md(day(last)));
-  const who=D.m.filter(m=>n(m,J)),girls=who.filter(m=>m.sex==='🎀').length,boys=who.filter(m=>m.sex==='🔷').length;
-  return{girls,boys,note,games:J.length,people:J.reduce((t,i)=>t+head(i),0),hot:Math.max(0,...J.map(head)),
-   bars:Object.keys(months).length>1?Object.entries(months).map(([k,v])=>[+k.slice(5)+'月',v]):J.map(i=>[day(D.dates[i]).slice(5).replace('-',''),head(i)]),
-   regular:best(D.m.map(m=>[m.name,n(m,J)])),rate:best(rate),pairs:best(pairs,3),mile:mile.sort((a,b)=>b[1]-a[1]).slice(0,5),back:back.sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
-   fixed:best(D.m.map(m=>{const f=fav(m,J);return['周'+(f?f[0]:'')+' · '+m.name,f?f[1]:0]}))}};
- const board={ranges:{m:make(MI,'m'),q:make(R,'q'),h:make(I.filter(i=>D.dates[i]>last-183),'h'),y:make(I.filter(i=>day(D.dates[i]).startsWith(mon.slice(0,4))),'y')}};
- const c=x=>D.m.filter(m=>m.sex===x).length;board.gender=[c('🎀'),c('🔷')];
- const shown=JSON.stringify(board);board.sex=Object.fromEntries(D.m.filter(m=>shown.includes(JSON.stringify(m.name).slice(1,-1))).map(m=>[m.name,m.sex||'']));
- const members=D.m.map(m=>{const f=fav(m,R),o={};I.forEach(i=>{const k=day(D.dates[i]).slice(0,7);o[k]=(o[k]||0)+came(m.a[i])});
-  const mine=I.filter(i=>came(m.a[i])),week=[0,0,0,0,0,0,0];mine.forEach(i=>week[new Date((D.dates[i]-25569)*864e5).getUTCDay()]++);
-  const mates=D.m.filter(x=>x!==m).map(x=>[x.name,mine.filter(i=>came(x.a[i])).length]).filter(x=>x[1]>0);
-  const w=[...new Set(mine.map(i=>Math.floor((D.dates[i]-2)/7)))];let run=0,streak=0;w.forEach((v,j)=>{run=j&&v-w[j-1]===1?run+1:1;streak=Math.max(streak,run)});
-  const days=m.join>3000?last-m.join:null,inv=D.m.filter(x=>x!==m&&x.ref===m.name).length;
-  const badges=[[m.total>=50,'🏆 五十场老将'],[m.total>=30&&m.total<50,'🥈 三十场熟手'],[m.total>=10&&m.total<30,'🌱 十场达成'],[streak>=4,'🔥 连续 '+streak+' 周'],[week[0]+week[6]>mine.length/2&&mine.length>3,'🌞 周末战士'],[week[0]+week[6]<mine.length/4&&mine.length>3,'🌙 工作日球手'],[mates.length>=50,'🤝 社交达人'],[inv>=1,'📣 带来 '+inv+' 位球友'],[mine.some(i=>head(i)>=25),'🎉 见证大场面']].filter(x=>x[0]).map(x=>x[1]);
-  return{name:m.name,data:{year:days===null&&m.join?m.join:null,days,streak,week,met:mates.length,mates:best(mates,3),badges,name:m.name,cycle:m.name===OWNER?null:pool(D,m,last).length,sex:m.sex||'',acc:m.acc,used:m.used,total:m.total,rec:n(m,I),left:m.left,title:f?'周'+f[0]+'常客':'球场新朋友',months:Object.entries(o).slice(-6)}}});
- return{board,members}}
-if(typeof document!=='undefined'){
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let view='home',D=null,B=null,M=[],me=null,token='',sel=0,guests=0,msg='',ask='',clean='',miss=[],amsg='',cmsg='',who=-1,cand=[],range='m',month='';
-const call=async(path,body)=>{const r=await fetch(SB.url+path,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:JSON.stringify(body)});if(!r.ok)throw Error('请求失败（'+r.status+'）');const t=await r.text();return t?JSON.parse(t):null};
-const rpc=(f,b={})=>call('/rest/v1/rpc/'+f,b);
-const nm=t=>t.split(/( · | × )/).map(x=>esc(x)+(B?.sex?.[x]||'')).join('');
-const face=(s,i,z=44)=>`<i class="face" style="width:${z}px;height:${z}px;background:${C[i%4]}">${esc([...s][0]||'')}</i>`;
-const card=(t,h,c='')=>`<section class="${c}"><h2>${t}</h2>${h||'<small>还在等第一位</small>'}</section>`;
-const bars=a=>{const x=Math.max(1,...a.map(v=>v[1]));return`<div class="bars">${a.map((v,i)=>`<div><b>${v[1]}</b><s style="height:${v[1]/x*90+4}px;background:${C[i%6]}"></s><small>${v[0].includes('-')?+v[0].slice(5)+'月':v[0]}</small></div>`).join('')}</div>`};
-const list=(a,u)=>a.map((v,i)=>`<div class="row">${face(v[0].split(' · ').at(-1),i,30)}<span>${nm(v[0])}</span><b>${v[1]}${u}</b></div>`).join('');
-const podium=a=>a.length?`<div class="pod">${[1,0,2].map(i=>a[i]?`<div>${face(a[i][0],i+1,i?44:58)}<span>${nm(a[i][0])}</span><s style="height:${[66,46,32][i]}px">${a[i][1]}</s></div>`:'<div></div>').join('')}</div>`+list(a.slice(3),'场'):'';
-const RN={m:'本月',q:'近 3 个月',h:'近半年',y:'今年'};
-function home(){if(!B?.ranges)return card('暂无数据','<small>群主登录后发布一次数据</small>');const b=B.ranges[range];
-return`<div class="seg">${['y','h','q','m'].map(k=>`<button class="${k===range?'main':''}" data-do="range" data-r="${k}">${RN[k]}</button>`).join('')}</div><header><small>${RN[range]}战报</small><em>${b.people}</em><small>人次一起挥拍 · ${b.games} 场 · 最热闹 ${b.hot} 人<br>到场球友 🎀 ${b.girls} 位 · 🔷 ${b.boys} 位</small></header>`+
-card('常客 · 到场次数',podium(b.regular))+card('出勤率',list(b.rate,'%'))+card(range==='m'?'热度 · 每场人数':'热度 · 每月人次',`<div class="scroll">${bars(b.bars)}</div><small>${b.note}，含非群友</small>`)+card('球场搭子 · 同场次数',list(b.pairs,'次'))+card('周几钉子户',list(b.fixed,'次'))+ratio(B.gender)+
-card('欢迎回来 · 本月',B.ranges.m.back.map(s=>`<span class="tag">${nm(s)}</span>`).join(''))}
-function ratio(g){if(!g)return'';const[f,m]=g,t=f+m||1,p=Math.round(f/t*100);
-return card('群里的男女比例 · 当前',`<div class="split"><i style="width:${p}%"></i></div><div class="two"><div><em>${f}</em><small>🎀 ${p}%</small></div><div><em>${m}</em><small>🔷 ${100-p}%</small></div></div><p>${f>=m?'目标达成：女生不少于男生 🎉':`离一半一半还差 ${m-f} 位女生，欢迎带朋友来打球`}</p>`)}
-function mine(){const find=`<section><h2>查我的数据</h2><input id="q" placeholder="输入昵称里的几个字"><button data-do="find">查询</button><div>${cand.map(n=>`<button data-do="pickme" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><p>${esc(msg)}</p></section>`;if(!me)return find;
-const next=[10,30,50,100,200,500].find(k=>k>me.total)||me.total+100;
-return`<header class="dark">${face(me.name,1,70)}<h2>${esc(me.name)} ${me.sex||''}</h2><span class="tag">${me.title}</span></header><div class="two"><section><div class="ring" style="--p:${me.total/next*360}deg"><b>${me.total}</b></div><small>累计场次<br>距 ${next} 场还差 ${next-me.total}${me.total>me.rec?`<br>含明细记录 ${me.rec} 场、未写入明细 ${me.total-me.rec} 场`:''}</small></section><section class="pink"><em>${me.left}</em><small>张免费券可用${me.acc==null?'':`<br>累计得 ${me.acc} 张 · 已用 ${me.used} 次`}</small></section></div>`+
-card('我的徽章',me.badges?.map(x=>`<span class="tag">${x}</span>`).join(''))+(me.week?`<div class="two"><section><em>${me.days??me.year??'–'}</em><small>${me.days===null&&me.year?'年进群':'进群天数'}</small></section><section><em>${me.met}</em><small>位一起打过球的球友</small></section></div>`+card('我的最佳球搭子',list(me.mates,'次'))+card('我爱星期几',`<div class="bars">${[1,2,3,4,5,6,0].map((d,i)=>`<div><b>${me.week[d]}</b><s style="height:${me.week[d]/Math.max(1,...me.week)*60+3}px;background:${C[i%6]}"></s><small>${'日一二三四五六'[d]}</small></div>`).join('')}</div><small>最长连续 ${me.streak} 周都来打球</small>`):'')+card('每月出勤',bars(me.months))+(me.cycle==null?'':card('免费券进度',`<small>近 90 天可计入的付费场次 ${me.cycle} 次，再打 ${Math.max(0,10-me.cycle)} 次得 1 张</small><div class="prog"><i style="width:${Math.min(100,me.cycle*10)}%"></i></div>`))+find}
-const count=i=>D.m.filter(m=>came(m.a[i])).length;
-function pick(serial){let i=D.dates.indexOf(serial);if(i<0){i=D.dates.filter(d=>d<serial).length;D.dates.splice(i,0,serial);D.m.forEach(m=>m.a=m.a.slice(0,i)+'.'+m.a.slice(i))}if(sel!==serial)miss=[];sel=serial;guests=Math.max(0,(D.totals[serial]??count(i))-count(i))}
-function adm(){if(!D)return`<section><h2>群主入口</h2>${SB.url?'<input id="em" type="email" placeholder="邮箱"><input id="pw" type="password" placeholder="密码"><button data-do="login">登录</button><p>首次使用：登录后导入 data.json</p>':'<p>预览模式：选择 data.json 即可试用</p><input type="file" id="file" accept=".json">'}<p>${esc(msg)}</p></section>`;
-const i=D.dates.indexOf(sel),today=Math.floor(Date.now()/864e5)+25569,joined=m=>m.join>3000?m.join:m.added,never=m=>!/[1f0p]/.test(m.a),
-fresh=D.m.filter(m=>never(m)&&joined(m)>today-90),old=D.m.filter(m=>!fresh.includes(m)&&![...m.a].some((c,k)=>c!=='.'&&D.dates[k]>today-90));
-const name={'.':'',1:'付费',f:'免费',p:'▲',0:'请假'};
-const recent=m=>D.dates.filter((d,k)=>d>D.dates.at(-1)-30&&came(m.a[k])).length;
-const chip=k=>`<button data-do="mark" data-k="${k}">+ ${esc(D.m[k].name)}${D.m[k].sex||''}</button>`;
-const off=D.m.map((m,k)=>[k,recent(m)]).filter(x=>D.m[x[0]].a[i]==='.').sort((x,y)=>y[1]-x[1]);
-const on=D.m.map((m,k)=>k).filter(k=>D.m[k].a[i]!=='.');
-const T=D.dates.at(-1),el=D.m.filter(m=>m.name!==OWNER),got=el.filter(m=>m.grants.some(g=>g.on>T-14)),near=el.map(m=>[m,pool(D,m,T).length]).filter(x=>x[1]>=8).sort((a,b)=>b[1]-a[1]);
-const tip=card('免费券提醒',`<small>近两周自动发放</small><div>${got.map(m=>`<span class="tag">${esc(m.name)} +${m.grants.filter(g=>g.on>T-14).length}</span>`).join('')||'暂无'}</div><small>快满 10 次</small><div>${near.map(([m,c])=>`<span class="tag">${esc(m.name)} · ${c>=10?'发布后得券':'还差 '+(10-c)}</span>`).join('')||'暂无'}</div>`);
-return tip+card('打卡',`<input type="date" id="day" value="${day(sel)}"><textarea id="paste" rows="4" placeholder="把微信接龙整段贴在这里"></textarea><button class="main" data-do="match">识别名单</button>
-${miss.map((x,j)=>`<div class="line"><span>${esc(x)}</span><select data-miss="${j}"><option value="">这是谁？</option><option value="g">记为非群友</option><option value="x">忽略</option>${off.map(o=>`<option value="${o[0]}">${esc(D.m[o[0]].name)}</option>`).join('')}</select></div>`).join('')}`)+
-card(`本场名单 · ${on.length} 人`,on.map(k=>`<div class="line"><span>${esc(D.m[k].name)}${D.m[k].sex||''}</span>${['1','f','p','0','.'].map((c,n)=>`<button class="${D.m[k].a[i]===c?'main':''}" data-do="set" data-k="${k}" data-c="${c}">${['付费','免费','▲','请假','✕'][n]}</button>`).join('')}</div>`).join('')||'<small>还没有人</small>')+
-card('补人',`<input id="find" placeholder="搜昵称"><div id="found"></div><small>近 30 天常来</small><div>${off.filter(o=>o[1]).slice(0,16).map(o=>chip(o[0])).join('')}</div><details><summary>其他球友</summary>${off.filter((o,n)=>!o[1]||n>=16).map(o=>chip(o[0])).join('')}</details>
-<label>非群友人数<input type="number" min="0" id="guest" value="${guests}"></label><p>${esc(msg)}</p>`)+
-ledger()+detail()+card('添加新球友',`<input id="nm" placeholder="昵称"><select id="sx"><option value="">性别</option><option>🎀</option><option>🔷</option></select><input id="ref" placeholder="邀请人昵称（选填）"><label class="chk"><input type="checkbox" id="now"> 同时加入本场（${day(sel).slice(5).replace('-','')}，记付费）</label><button class="main" data-do="add">添加新球友</button><p>${esc(amsg)}</p>`)+
-card('免费券',`<input id="cq" placeholder="搜昵称"><div id="cfound"></div>${D.m[who]?`<div class="line"><span>${esc(D.m[who].name)} · 现有 ${D.m[who].left} 张</span><button data-do="minus">−1</button><button data-do="plus">+1</button></div>`:''}<p>${esc(cmsg)}</p>`)+
-card(`超过 3 个月没来 · ${old.length} 人`,old.map(m=>`<button data-do="del" data-n="${esc(m.name)}">${esc(m.name)}${ask===m.name?'：再点一次移出':''}</button>`).join(''))+
-card(`进群未满 3 个月、还没来过 · ${fresh.length} 人`,fresh.map(m=>`<span class="tag">${esc(m.name)} · ${day(joined(m)).slice(5).replace('-','')}进群</span>`).join(''))+
-card('数据',`<button data-do="save">下载备份</button>`+(SB.url?'<input type="file" id="file" accept=".json">':''))}
-function detail(){const ms=[...new Set(D.dates.map(d=>day(d).slice(0,7)))].reverse(),cur=month||day(sel).slice(0,7);
-const J=D.dates.map((d,i)=>i).filter(i=>(cur==='all'||day(D.dates[i]).startsWith(cur))&&D.m.some(m=>m.a[i]!=='.'));
-const rows=D.m.map(m=>[m,J.filter(i=>came(m.a[i])).length]).filter(x=>J.some(i=>x[0].a[i]!=='.')).sort((a,b)=>b[1]-a[1]);
-const mm=i=>day(D.dates[i]).slice(5).replace('-',''),tot=i=>D.totals[D.dates[i]]??count(i);
-const foot=(t,f)=>`<tr><th>${t}</th>${J.map(i=>`<td>${f(i)}</td>`).join('')}<td></td><td></td><td></td></tr>`;
-return card('数据明细',`<select id="month">${ms.concat('all').map(k=>`<option value="${k}" ${k===cur?'selected':''}>${k==='all'?'全部场次':k}</option>`).join('')}</select> <small>${J.length} 场 · ${rows.length} 人 · 点日期可修改那一场</small>
-<div class="scroll sheet"><table><tr><th>昵称</th>${J.map(i=>`<th><button data-do="goto" data-d="${D.dates[i]}">${mm(i)}</button></th>`).join('')}<th>期内</th><th>总场次</th><th>免费券</th></tr>
-${rows.map(([m,c])=>`<tr><th>${esc(m.name)}${m.sex||''}</th>${J.map(i=>`<td class="c${m.a[i]==='.'?'e':m.a[i]}">${{1:'1',0:'0',f:'❀',p:'▲'}[m.a[i]]||''}</td>`).join('')}<td>${c}</td><td>${m.total}</td><td>${m.left}</td></tr>`).join('')}
-${foot('群友',count)}${foot('非群友',i=>Math.max(0,tot(i)-count(i)))}${foot('总人数',tot)}</table></div>`)}
-const sig=()=>JSON.stringify([D.m.map(m=>[m.name,m.acc,m.left,D.dates.map((d,i)=>m.a[i]==='.'?'':d+m.a[i]).join('')]),Object.entries(D.totals).filter(x=>x[1]>0).sort()]);
-function bar(){return view==='adm'&&D?`<div class="bar"><span>${day(sel).slice(5).replace('-','')} · 本场 ${count(D.dates.indexOf(sel))+guests} 人${sig()!==clean?'<b> · 未发布</b>':''}${msg?'<br><small>'+esc(msg)+'</small>':''}</span><button class="main" data-do="pub">${SB.url?'发布给球友':'预览效果'}</button></div>`:''}
-function ledger(){const md=d=>day(d).slice(5).replace('-','');
-const rows=D.m.filter(m=>m.acc||m.used||m.left||m.a.includes('f')).map(m=>{const f=D.dates.filter((d,i)=>m.a[i]==='f'),n=Math.floor(m.spent.length/10),bad=[];
-if(m.left!==m.acc-m.used)bad.push('剩余 ≠ 累计 − 已兑换');if(m.used!==f.length)bad.push('已兑换 '+m.used+'，打卡里免费 '+f.length+' 次');if(m.left<0)bad.push('券用超了');
-return{m,f,n,bad}}).sort((a,b)=>b.bad.length-a.bad.length||b.m.left-a.m.left);
-const one=r=>`<details><summary>${r.bad.length?'⚠️ ':''}${esc(r.m.name)} · 剩 ${r.m.left} 张（得 ${r.m.acc} / 用 ${r.m.used}）</summary><small>${r.bad.map(esc).join('；')||'账目一致'}<br>免费场次：${r.f.map(md).join(' · ')||'无'}<br>${Array.from({length:r.n},(_,k)=>'券'+(k+1)+'：'+r.m.spent.slice(k*10,k*10+10).map(md).join(' · ')).join('<br>')}${r.m.acc>r.n?'<br>另有 '+(r.m.acc-r.n)+' 张没有对应的 10 场明细（历史发放或手动赠送）':''}</small></details>`;
-const has=rows.filter(r=>r.m.left>0||r.bad.length),rest=rows.filter(r=>!has.includes(r));
-return card(`券账本 · ${rows.filter(r=>r.m.left>0).length} 人有券 · ${rows.filter(r=>r.bad.length).length} 人账目异常`,has.map(one).join('')+(rest.length?`<details><summary>已用完的 ${rest.length} 人</summary>${rest.map(one).join('')}</details>`:''))}
-function draw(){$('#v').innerHTML={home,mine,adm}[view]()+bar();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('main',b.dataset.v===view))}
-function use(d){D=d;init(D);clean=sig();pick(D.dates.at(-1))}
-function setMark(k,c){const i=D.dates.indexOf(sel),m=D.m[k],o=m.a[i];m.a=m.a.slice(0,i)+c+m.a.slice(i+1);m.total+=came(c)-came(o);const f=(c==='f')-(o==='f');m.used+=f;m.left-=f;D.totals[sel]=count(i)+guests}
-function match(text){let L=text.split('\n').map(x=>x.trim()).filter(Boolean);const num=/^\d+\s*[.、．)）]\s*/;if(L.some(x=>num.test(x)))L=L.filter(x=>num.test(x));
-const i=D.dates.indexOf(sel),norm=x=>x.toLowerCase().replace(/\s/g,'');let hit=0,g=0;miss=[];
-L.forEach(line=>{let x=line.replace(num,'');if(!x||x.startsWith('#'))return;const plus=x.match(/[+＋]\s*(\d+)/);if(plus){g+=+plus[1];x=x.replace(plus[0],'')}const q=norm(x);if(!q)return;
-let k=D.m.findIndex(m=>norm(m.name)===q);if(k<0){const c=D.m.map((m,k)=>[k,norm(m.name)]).filter(c=>c[1].length>1&&q.startsWith(c[1]));if(c.length)k=c.sort((a,b)=>b[1].length-a[1].length)[0][0]}
-if(k<0)miss.push(x.trim());else{hit++;if(D.m[k].a[i]==='.')setMark(k,'1')}});
-guests+=g;D.totals[sel]=count(i)+guests;msg=`识别到 ${hit} 人，待确认 ${miss.length} 人`+(g?`，带人 ${g} 位已计入非群友`:'')}
-async function act(t){const k=t.dataset.do,v=id=>$('#'+id).value.trim();msg='';amsg='';cmsg='';
-if(k==='pickme'){const q=t.dataset.n;cand=[];me=SB.url?await rpc('get_member',{n:q}):M.find(x=>x.name===q)?.data}
-if(k==='find'){const q=v('q'),low=q.toLowerCase(),get=async n=>SB.url?await rpc('get_member',{n}):M.find(x=>x.name===n)?.data;cand=[];me=null;let found=[];
-if(q){if(SB.url){try{found=await rpc('search_member',{n:q})}catch(e){found=[q]}}else found=M.map(x=>x.name).filter(n=>n===q||((q.length>1||q.charCodeAt(0)>127)&&n.toLowerCase().includes(low))).slice(0,5)}
-if(found.includes(q))me=await get(q);else if(found.length===1)me=await get(found[0]);else cand=found;
-if(!me&&!cand.length)msg=SB.url||M.length?'没找到，换个关键字试试':'预览模式请先在群主入口载入数据'}
-if(k==='login'){token=(await call('/auth/v1/token?grant_type=password',{email:v('em'),password:v('pw')})).access_token;const r=await rpc('get_raw');use(r||{dates:[Math.floor(Date.now()/864e5)+25569],totals:{},m:[]})}
-const i=D&&D.dates.indexOf(sel);
-if(k==='range')range=t.dataset.r;if(k==='goto'){pick(+t.dataset.d);scrollTo(0,0)}
-if(k==='mark'){setMark(+t.dataset.k,'1')}
-if(k==='set'){const m=D.m[t.dataset.k];if(t.dataset.c==='f'&&m.a[D.dates.indexOf(sel)]!=='f'&&m.left<1)msg=m.name+' 没有可用的券';else setMark(+t.dataset.k,t.dataset.c)}
-if(k==='match'){match($('#paste').value)}
-if(k==='add'){const x=v('nm'),r=v('ref'),join=$('#now').checked;if(!x||D.m.some(m=>m.name===x))amsg='昵称为空或已存在';else{D.m.push({spent:[],grants:[],name:x,sex:v('sx'),ref:r,join:sel,total:0,acc:0,used:0,left:0,added:sel,a:'.'.repeat(D.dates.length)});if(join)setMark(D.m.length-1,'1');amsg='已添加 '+x+(join?'，并加入本场':'')+(r&&!D.m.some(m=>m.name===r)?'。邀请人不在名单里，不会计入拉新':'')}}
-if(k==='who')who=+t.dataset.k;
-if(k==='plus'||k==='minus'){const m=D.m[who];if(k==='minus'&&m.left<1)cmsg='没有可扣的券';else{const d=k==='plus'?1:-1;m.acc+=d;m.left+=d;cmsg=m.name+(d>0?' 加了 1 张':' 减了 1 张')+'，发布后生效'}}
-if(k==='del'){const s=t.dataset.n;if(ask===s){D.m=D.m.filter(m=>m.name!==s);ask=''}else ask=s;who=-1}
-if(k==='pub'){award(D,Math.max(sel,...D.dates.filter((d,i)=>D.m.some(m=>came(m.a[i])))));const p=build(D);B=p.board;M=p.members;const done=sig();if(SB.url){await rpc('publish',{r:D,b:B,ms:M});clean=done;msg='已发布';if(me)me=await rpc('get_member',{n:me.name})}else {clean=done;msg='已更新预览，去“榜单”查看'}}
-if(k==='save'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));a.download='data.json';a.click()}}
-const fail=e=>{msg=e.message;draw()};
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.v){view=t.dataset.v;msg='';if(!SB.url&&D){const p=build(D);B=p.board;M=p.members;if(me)me=M.find(x=>x.name===me.name)?.data}draw()}else act(t).then(draw,fail)});
-document.addEventListener('input',e=>{if(e.target.id==='cq'){const q=e.target.value.trim().toLowerCase();$('#cfound').innerHTML=q?D.m.map((m,k)=>[m,k]).filter(x=>x[0].name.toLowerCase().includes(q)).slice(0,8).map(x=>`<button data-do="who" data-k="${x[1]}">${esc(x[0].name)}</button>`).join(''):''}if(e.target.id!=='find')return;const q=e.target.value.trim().toLowerCase(),i=D.dates.indexOf(sel);$('#found').innerHTML=q?D.m.map((m,k)=>[m,k]).filter(x=>x[0].a[i]==='.'&&x[0].name.toLowerCase().includes(q)).slice(0,8).map(x=>`<button data-do="mark" data-k="${x[1]}">+ ${esc(x[0].name)}</button>`).join(''):''});
-document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.miss!==undefined&&t.value){const v=t.value;if(v==='g'){guests++;D.totals[sel]=count(D.dates.indexOf(sel))+guests}else if(v!=='x'&&D.m[v].a[D.dates.indexOf(sel)]==='.')setMark(+v,'1');miss.splice(+t.dataset.miss,1);draw();return}
-if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{use(JSON.parse(s));if(SB.url)clean='';const p=build(D);B=p.board;M=p.members;const bad=D.m.filter(m=>m.total!==[...m.a].filter(came).length).length;msg='已载入 '+D.m.length+' 人、'+D.dates.length+' 场，总场次不一致 '+bad+' 人';draw()}).catch(fail);
-if(t.id==='month'){month=t.value;draw()}
-if(t.id==='day'&&t.value){pick(Date.parse(t.value)/864e5+25569);draw()}
-if(t.id==='guest'){guests=Math.max(0,+t.value||0);D.totals[sel]=count(D.dates.indexOf(sel))+guests;draw()}});
-draw();if(SB.url)rpc('get_board').then(b=>{B=b;draw()}).catch(fail)}
+textarea,select{font:inherit;color:var(--t);background:var(--soft);border:0;border-radius:12px;padding:8px}textarea{width:100%;box-sizing:border-box}.line{display:flex;align-items:center;gap:2px;margin:3px 0}.line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line button{padding:5px 8px;margin:0}.seg{display:flex;justify-content:center}.scroll{overflow:auto}.scroll .bars>div{min-width:30px}.sheet{max-height:60vh}table{border-collapse:separate;border-spacing:2px;font-size:12px;text-align:center}th{white-space:nowrap;background:var(--card);position:sticky;left:0}tr:first-child th{top:0;z-index:1}tr:first-child th:first-child{z-index:2}th button{font-size:11px;padding:3px 4px;margin:0}td{min-width:30px;border-radius:4px}.ce{background:var(--soft)}.chk{display:block;margin:6px 3px}.chk input{margin:0 4px 0 0}.prog{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--car)}.bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:16px;padding:8px 12px;box-shadow:0 -2px 10px #0002;z-index:5}.bar b{color:var(--car)}.used{box-shadow:inset 0 0 0 2px var(--b)}.b0{--b:#E0A93B}.b1{--b:#4F7EA8}.b2{--b:#6F8F3F}.grid u{display:block;text-decoration:none;font-size:10px;line-height:1.3;background:var(--b);color:#fff;border-radius:4px;margin:1px 3px 0}.batch{display:flex;gap:8px;margin-top:8px;font-size:12px}.batch b{flex:none;border-radius:6px;padding:1px 6px;height:fit-content}summary{margin:8px 0;color:var(--car)}.cheer{background:#C29A62;border-radius:14px;padding:10px 14px;text-align:center;font-weight:600;margin:8px 0}.split{height:16px;border-radius:8px;background:#8E9BA6;overflow:hidden}.split i{display:block;height:100%;background:#C4A09A}.cp{background:#8E9BA6;color:#FAF7F2}</style></head><body><nav><button data-v="home">榜单</button><button data-v="mine">我的</button><button data-v="adm">群主</button></nav><main id="v"><section>正在加载…如果一直停在这里，请点右上角，用手机浏览器打开</section></main><script>window.onerror=function(m,u,l){document.getElementById('v').innerHTML='<section><h2>页面出错了</h2><small>请截图发给群主<br>'+m+'（'+l+'）<br>'+navigator.userAgent+'</small></section>'}</script><script>if(!Array.prototype.at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};if(!Object.fromEntries)Object.fromEntries=a=>a.reduce((o,p)=>(o[p[0]]=p[1],o),{});
+const SB = { url: "https://eqznqomnzrzjxsugxzeh.supabase.co", key: "sb_publishable_7NkQiHQPPCKDWJtkq0kM9g_WYLpURJX" };
+const C = ["#8E9BA6", "#C4A09A", "#9CA491", "#C29A62", "#9C6B4E", "#C8AD93"];
+const came = (c) => c === "1" || c === "f" || c === "p", day = (n) => new Date((n - 25569) * 864e5).toISOString().slice(0, 10), wd = (n) => "日一二三四五六"[new Date(day(n)).getUTCDay()];
+const best = (a, n = 5) => a.filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, n);
+const OWNER = "耿耿";
+const pool = (D, m, T) => D.dates.filter((d, i) => m.a[i] === "1" && d <= T && T - d < 90 && !m.spent.includes(d));
+function init(D) {
+  D.m.forEach((m) => {
+    if (m.spent) return;
+    m.spent = [];
+    m.grants = [];
+    let k = 0;
+    D.dates.forEach((T) => {
+      if (k < m.acc) {
+        const q = pool(D, m, T);
+        if (q.length >= 10) {
+          m.spent.push(...q.slice(0, 10));
+          k++;
+        }
+      }
+    });
+  });
+}
+function award(D, T) {
+  D.m.forEach((m) => {
+    if (m.name === OWNER) return;
+    m.grants = m.grants.filter((g) => {
+      const ok = g.used.every((d) => m.a[D.dates.indexOf(d)] === "1");
+      if (!ok) {
+        m.acc--;
+        m.left--;
+        m.spent = m.spent.filter((d) => !g.used.includes(d));
+      }
+      return ok;
+    });
+    let q;
+    while ((q = pool(D, m, T)).length >= 10) {
+      const used = q.slice(0, 10);
+      m.spent.push(...used);
+      m.grants.push({ on: T, used });
+      m.acc++;
+      m.left++;
+    }
+  });
+}
+function build(D) {
+  const I = D.dates.map((d, i) => i).filter((i) => D.totals[D.dates[i]] > 0 || D.m.some((m) => came(m.a[i]))), last = D.dates[I.at(-1)], mon = day(last).slice(0, 7);
+  const MI = I.filter((i) => day(D.dates[i]).startsWith(mon)), R = I.filter((i) => D.dates[i] > last - 90), n = (m, J) => J.filter((i) => came(m.a[i])).length;
+  const head = (i) => {
+    var _a;
+    return (_a = D.totals[D.dates[i]]) != null ? _a : D.m.filter((m) => came(m.a[i])).length;
+  };
+  const fav = (m, J) => {
+    const o = {};
+    J.forEach((i) => {
+      if (came(m.a[i])) {
+        const w = wd(D.dates[i]);
+        o[w] = (o[w] || 0) + 1;
+      }
+    });
+    return best(Object.entries(o), 1)[0];
+  };
+  const first = D.m.map((m) => I.find((i) => came(m.a[i])));
+  const make = (J, span) => {
+    const months = {};
+    J.forEach((i) => {
+      const k = day(D.dates[i]).slice(0, 7);
+      months[k] = (months[k] || 0) + head(i);
+    });
+    const pairs = [];
+    D.m.forEach((x, j) => D.m.slice(j + 1).forEach((y) => pairs.push([x.name + " × " + y.name, J.filter((i) => came(x.a[i]) && came(y.a[i])).length])));
+    const mile = [], back = [], rate = [];
+    D.m.forEach((m, j) => {
+      const c2 = n(m, J), k = [500, 200, 100, 50].find((k2) => m.total >= k2 && m.total - c2 < k2);
+      if (k) mile.push([m.name, k]);
+      const s = I.filter((i) => came(m.a[i]));
+      const gap = Math.max(0, ...J.map((i) => {
+        const p = s.indexOf(i);
+        return p > 0 ? D.dates[i] - D.dates[s[p - 1]] : 0;
+      }));
+      if (gap > 60) back.push([m.name, gap]);
+      const all = J.filter((i) => i >= first[j]).length;
+      if (all >= 4) rate.push([m.name, Math.round(c2 / all * 100)]);
+    });
+    const from = span === "m" ? mon + "-01" : span === "y" ? mon.slice(0, 4) + "-01-01" : day(last - (span === "q" ? 90 : 183)), since = (m) => m.join > 3e3 ? day(m.join) >= from : span === "y" && String(m.join) === mon.slice(0, 4);
+    const md = (x) => x.slice(5).replace("-", ""), start = span === "m" ? mon + "-01" : span === "y" ? day(D.dates[J[0]]) : day(last - (span === "q" ? 89 : 182));
+    const note = "统计范围 " + md(start) + "–" + md(day(last)) + (span === "m" ? "" : (start.slice(8) > "01" ? "；" + +start.slice(5, 7) + "月只含 " + md(start) + " 起" : "") + "；" + +mon.slice(5) + "月截至 " + md(day(last)));
+    const who = D.m.filter((m) => n(m, J)), girls = who.filter((m) => m.sex === "🎀").length, boys = who.filter((m) => m.sex === "🔷").length;
+    return {
+      girls,
+      boys,
+      note,
+      games: J.length,
+      people: J.reduce((t, i) => t + head(i), 0),
+      hot: Math.max(0, ...J.map(head)),
+      bars: Object.keys(months).length > 1 ? Object.entries(months).map(([k, v]) => [+k.slice(5) + "月", v]) : J.map((i) => [day(D.dates[i]).slice(5).replace("-", ""), head(i)]),
+      regular: best(D.m.map((m) => [m.name, n(m, J)])),
+      rate: best(rate),
+      pairs: best(pairs, 3),
+      mile: mile.sort((a, b) => b[1] - a[1]).slice(0, 5),
+      back: back.sort((a, b) => b[1] - a[1]).map((x) => x[0]),
+      fixed: best(D.m.map((m) => {
+        const f = fav(m, J);
+        return ["周" + (f ? f[0] : "") + " · " + m.name, f ? f[1] : 0];
+      }))
+    };
+  };
+  const board = { ranges: { m: make(MI, "m"), q: make(R, "q"), h: make(I.filter((i) => D.dates[i] > last - 183), "h"), y: make(I.filter((i) => day(D.dates[i]).startsWith(mon.slice(0, 4))), "y") } };
+  const c = (x) => D.m.filter((m) => m.sex === x).length;
+  board.gender = [c("🎀"), c("🔷")];
+  const shown = JSON.stringify(board);
+  board.sex = Object.fromEntries(D.m.filter((m) => shown.includes(JSON.stringify(m.name).slice(1, -1))).map((m) => [m.name, m.sex || ""]));
+  const members = D.m.map((m) => {
+    const f = fav(m, R), o = {};
+    I.forEach((i) => {
+      const k = day(D.dates[i]).slice(0, 7);
+      o[k] = (o[k] || 0) + came(m.a[i]);
+    });
+    const mine2 = I.filter((i) => came(m.a[i])), week = [0, 0, 0, 0, 0, 0, 0];
+    mine2.forEach((i) => week[new Date((D.dates[i] - 25569) * 864e5).getUTCDay()]++);
+    const mates = D.m.filter((x) => x !== m).map((x) => [x.name, mine2.filter((i) => came(x.a[i])).length]).filter((x) => x[1] > 0);
+    const w = [...new Set(mine2.map((i) => Math.floor((D.dates[i] - 2) / 7)))];
+    let run = 0, streak = 0;
+    w.forEach((v, j) => {
+      run = j && v - w[j - 1] === 1 ? run + 1 : 1;
+      streak = Math.max(streak, run);
+    });
+    const days = m.join > 3e3 ? last - m.join : null, inv = D.m.filter((x) => x !== m && x.ref === m.name).length;
+    const badges = [[m.total >= 50, "🏆 五十场老将"], [m.total >= 30 && m.total < 50, "🥈 三十场熟手"], [m.total >= 10 && m.total < 30, "🌱 十场达成"], [streak >= 4, "🔥 连续 " + streak + " 周"], [week[0] + week[6] > mine2.length / 2 && mine2.length > 3, "🌞 周末战士"], [week[0] + week[6] < mine2.length / 4 && mine2.length > 3, "🌙 工作日球手"], [mates.length >= 50, "🤝 社交达人"], [inv >= 1, "📣 带来 " + inv + " 位球友"], [mine2.some((i) => head(i) >= 25), "🎉 见证大场面"]].filter((x) => x[0]).map((x) => x[1]);
+    return { name: m.name, data: { year: days === null && m.join ? m.join : null, days, streak, week, met: mates.length, mates: best(mates, 3), badges, name: m.name, cycle: m.name === OWNER ? null : pool(D, m, last).length, sex: m.sex || "", acc: m.acc, used: m.used, total: m.total, rec: n(m, I), left: m.left, title: f ? "周" + f[0] + "常客" : "球场新朋友", months: Object.entries(o).slice(-6) } };
+  });
+  return { board, members };
+}
+if (typeof document !== "undefined") {
+  let home2 = function() {
+    if (!B || !B.ranges) return loading ? card("正在加载", "<small>第一次打开可能要几秒</small>") : card("暂时没有数据", `<small>${esc(msg || "群主发布后就能看到")}</small>`);
+    const b = B.ranges[range];
+    return `<div class="seg">${["y", "h", "q", "m"].map((k) => `<button class="${k === range ? "main" : ""}" data-do="range" data-r="${k}">${RN[k]}</button>`).join("")}</div><header><small>${RN[range]}战报</small><em>${b.people}</em><small>人次一起挥拍 · ${b.games} 场 · 最热闹 ${b.hot} 人<br>到场球友 🎀 ${b.girls} 位 · 🔷 ${b.boys} 位</small></header>` + card("常客 · 到场次数", podium(b.regular)) + card("出勤率", list(b.rate, "%")) + card(range === "m" ? "热度 · 每场人数" : "热度 · 每月人次", `<div class="scroll">${bars(b.bars)}</div><small>${b.note}，含非群友</small>`) + card("球场搭子 · 同场次数", list(b.pairs, "次")) + card("周几钉子户", list(b.fixed, "次")) + ratio2(B.gender) + card("欢迎回来 · 本月", B.ranges.m.back.map((s) => `<span class="tag">${nm(s)}</span>`).join(""));
+  }, ratio2 = function(g) {
+    if (!g) return "";
+    const [f, m] = g, t = f + m || 1, p = Math.round(f / t * 100);
+    return card("群里的男女比例 · 当前", `<div class="split"><i style="width:${p}%"></i></div><div class="two"><div><em>${f}</em><small>🎀 ${p}%</small></div><div><em>${m}</em><small>🔷 ${100 - p}%</small></div></div><p>${f >= m ? "目标达成：女生不少于男生 🎉" : `离一半一半还差 ${m - f} 位女生，欢迎带朋友来打球`}</p>`);
+  }, mine2 = function() {
+    var _a, _b, _c;
+    const find = `<section><h2>查我的数据</h2><input id="q" placeholder="输入昵称里的几个字"><button data-do="find">查询</button><div>${cand.map((n) => `<button data-do="pickme" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><p>${esc(msg)}</p></section>`;
+    if (!me) return find;
+    const next = [10, 30, 50, 100, 200, 500].find((k) => k > me.total) || me.total + 100;
+    return `<header class="dark">${face(me.name, 1, 70)}<h2>${esc(me.name)} ${me.sex || ""}</h2><span class="tag">${me.title}</span></header><div class="two"><section><div class="ring" style="--p:${me.total / next * 360}deg"><b>${me.total}</b></div><small>累计场次<br>距 ${next} 场还差 ${next - me.total}${me.total > me.rec ? `<br>含明细记录 ${me.rec} 场、未写入明细 ${me.total - me.rec} 场` : ""}</small></section><section class="pink"><em>${me.left}</em><small>张免费券可用${me.acc == null ? "" : `<br>累计得 ${me.acc} 张 · 已用 ${me.used} 次`}</small></section></div>` + card("我的徽章", (_a = me.badges) == null ? void 0 : _a.map((x) => `<span class="tag">${x}</span>`).join("")) + (me.week ? `<div class="two"><section><em>${(_c = (_b = me.days) != null ? _b : me.year) != null ? _c : "–"}</em><small>${me.days === null && me.year ? "年进群" : "进群天数"}</small></section><section><em>${me.met}</em><small>位一起打过球的球友</small></section></div>` + card("我的最佳球搭子", list(me.mates, "次")) + card("我爱星期几", `<div class="bars">${[1, 2, 3, 4, 5, 6, 0].map((d, i) => `<div><b>${me.week[d]}</b><s style="height:${me.week[d] / Math.max(1, ...me.week) * 60 + 3}px;background:${C[i % 6]}"></s><small>${"日一二三四五六"[d]}</small></div>`).join("")}</div><small>最长连续 ${me.streak} 周都来打球</small>`) : "") + card("每月出勤", bars(me.months)) + (me.cycle == null ? "" : card("免费券进度", `<small>近 90 天可计入的付费场次 ${me.cycle} 次，再打 ${Math.max(0, 10 - me.cycle)} 次得 1 张</small><div class="prog"><i style="width:${Math.min(100, me.cycle * 10)}%"></i></div>`)) + find;
+  }, pick2 = function(serial) {
+    var _a;
+    let i = D.dates.indexOf(serial);
+    if (i < 0) {
+      i = D.dates.filter((d) => d < serial).length;
+      D.dates.splice(i, 0, serial);
+      D.m.forEach((m) => m.a = m.a.slice(0, i) + "." + m.a.slice(i));
+    }
+    if (sel !== serial) miss = [];
+    sel = serial;
+    guests = Math.max(0, ((_a = D.totals[serial]) != null ? _a : count(i)) - count(i));
+  }, adm2 = function() {
+    if (!D) return `<section><h2>群主入口</h2>${SB.url ? '<input id="em" type="email" placeholder="邮箱"><input id="pw" type="password" placeholder="密码"><button data-do="login">登录</button><p>首次使用：登录后导入 data.json</p>' : '<p>预览模式：选择 data.json 即可试用</p><input type="file" id="file" accept=".json">'}<p>${esc(msg)}</p></section>`;
+    const i = D.dates.indexOf(sel), today = Math.floor(Date.now() / 864e5) + 25569, joined = (m) => m.join > 3e3 ? m.join : m.added, never = (m) => !/[1f0p]/.test(m.a), fresh = D.m.filter((m) => never(m) && joined(m) > today - 90), old = D.m.filter((m) => !fresh.includes(m) && ![...m.a].some((c, k) => c !== "." && D.dates[k] > today - 90));
+    const name = { ".": "", 1: "付费", f: "免费", p: "▲", 0: "请假" };
+    const recent = (m) => D.dates.filter((d, k) => d > D.dates.at(-1) - 30 && came(m.a[k])).length;
+    const chip = (k) => `<button data-do="mark" data-k="${k}">+ ${esc(D.m[k].name)}${D.m[k].sex || ""}</button>`;
+    const off = D.m.map((m, k) => [k, recent(m)]).filter((x) => D.m[x[0]].a[i] === ".").sort((x, y) => y[1] - x[1]);
+    const on = D.m.map((m, k) => k).filter((k) => D.m[k].a[i] !== ".");
+    const T = D.dates.at(-1), el = D.m.filter((m) => m.name !== OWNER), got = el.filter((m) => m.grants.some((g) => g.on > T - 14)), near = el.map((m) => [m, pool(D, m, T).length]).filter((x) => x[1] >= 8).sort((a, b) => b[1] - a[1]);
+    const tip = card("免费券提醒", `<small>近两周自动发放</small><div>${got.map((m) => `<span class="tag">${esc(m.name)} +${m.grants.filter((g) => g.on > T - 14).length}</span>`).join("") || "暂无"}</div><small>快满 10 次</small><div>${near.map(([m, c]) => `<span class="tag">${esc(m.name)} · ${c >= 10 ? "发布后得券" : "还差 " + (10 - c)}</span>`).join("") || "暂无"}</div>`);
+    return tip + card("打卡", `<input type="date" id="day" value="${day(sel)}"><textarea id="paste" rows="4" placeholder="把微信接龙整段贴在这里"></textarea><button class="main" data-do="match">识别名单</button>
+${miss.map((x, j) => `<div class="line"><span>${esc(x)}</span><select data-miss="${j}"><option value="">这是谁？</option><option value="g">记为非群友</option><option value="x">忽略</option>${off.map((o) => `<option value="${o[0]}">${esc(D.m[o[0]].name)}</option>`).join("")}</select></div>`).join("")}`) + card(`本场名单 · ${on.length} 人`, on.map((k) => `<div class="line"><span>${esc(D.m[k].name)}${D.m[k].sex || ""}</span>${["1", "f", "p", "0", "."].map((c, n) => `<button class="${D.m[k].a[i] === c ? "main" : ""}" data-do="set" data-k="${k}" data-c="${c}">${["付费", "免费", "▲", "请假", "✕"][n]}</button>`).join("")}</div>`).join("") || "<small>还没有人</small>") + card("补人", `<input id="find" placeholder="搜昵称"><div id="found"></div><small>近 30 天常来</small><div>${off.filter((o) => o[1]).slice(0, 16).map((o) => chip(o[0])).join("")}</div><details><summary>其他球友</summary>${off.filter((o, n) => !o[1] || n >= 16).map((o) => chip(o[0])).join("")}</details>
+<label>非群友人数<input type="number" min="0" id="guest" value="${guests}"></label><p>${esc(msg)}</p>`) + ledger2() + detail2() + card("添加新球友", `<input id="nm" placeholder="昵称"><select id="sx"><option value="">性别</option><option>🎀</option><option>🔷</option></select><input id="ref" placeholder="邀请人昵称（选填）"><label class="chk"><input type="checkbox" id="now"> 同时加入本场（${day(sel).slice(5).replace("-", "")}，记付费）</label><button class="main" data-do="add">添加新球友</button><p>${esc(amsg)}</p>`) + card("免费券", `<input id="cq" placeholder="搜昵称"><div id="cfound"></div>${D.m[who] ? `<div class="line"><span>${esc(D.m[who].name)} · 现有 ${D.m[who].left} 张</span><button data-do="minus">−1</button><button data-do="plus">+1</button></div>` : ""}<p>${esc(cmsg)}</p>`) + card(`超过 3 个月没来 · ${old.length} 人`, old.map((m) => `<button data-do="del" data-n="${esc(m.name)}">${esc(m.name)}${ask === m.name ? "：再点一次移出" : ""}</button>`).join("")) + card(`进群未满 3 个月、还没来过 · ${fresh.length} 人`, fresh.map((m) => `<span class="tag">${esc(m.name)} · ${day(joined(m)).slice(5).replace("-", "")}进群</span>`).join("")) + card("数据", `<button data-do="save">下载备份</button>` + (SB.url ? '<input type="file" id="file" accept=".json">' : ""));
+  }, detail2 = function() {
+    const ms = [...new Set(D.dates.map((d) => day(d).slice(0, 7)))].reverse(), cur = month || day(sel).slice(0, 7);
+    const J = D.dates.map((d, i) => i).filter((i) => (cur === "all" || day(D.dates[i]).startsWith(cur)) && D.m.some((m) => m.a[i] !== "."));
+    const rows = D.m.map((m) => [m, J.filter((i) => came(m.a[i])).length]).filter((x) => J.some((i) => x[0].a[i] !== ".")).sort((a, b) => b[1] - a[1]);
+    const mm = (i) => day(D.dates[i]).slice(5).replace("-", ""), tot = (i) => {
+      var _a;
+      return (_a = D.totals[D.dates[i]]) != null ? _a : count(i);
+    };
+    const foot = (t, f) => `<tr><th>${t}</th>${J.map((i) => `<td>${f(i)}</td>`).join("")}<td></td><td></td><td></td></tr>`;
+    return card("数据明细", `<select id="month">${ms.concat("all").map((k) => `<option value="${k}" ${k === cur ? "selected" : ""}>${k === "all" ? "全部场次" : k}</option>`).join("")}</select> <small>${J.length} 场 · ${rows.length} 人 · 点日期可修改那一场</small>
+<div class="scroll sheet"><table><tr><th>昵称</th>${J.map((i) => `<th><button data-do="goto" data-d="${D.dates[i]}">${mm(i)}</button></th>`).join("")}<th>期内</th><th>总场次</th><th>免费券</th></tr>
+${rows.map(([m, c]) => `<tr><th>${esc(m.name)}${m.sex || ""}</th>${J.map((i) => `<td class="c${m.a[i] === "." ? "e" : m.a[i]}">${{ 1: "1", 0: "0", f: "❀", p: "▲" }[m.a[i]] || ""}</td>`).join("")}<td>${c}</td><td>${m.total}</td><td>${m.left}</td></tr>`).join("")}
+${foot("群友", count)}${foot("非群友", (i) => Math.max(0, tot(i) - count(i)))}${foot("总人数", tot)}</table></div>`);
+  }, bar2 = function() {
+    return view === "adm" && D ? `<div class="bar"><span>${day(sel).slice(5).replace("-", "")} · 本场 ${count(D.dates.indexOf(sel)) + guests} 人${sig() !== clean ? "<b> · 未发布</b>" : ""}${msg ? "<br><small>" + esc(msg) + "</small>" : ""}</span><button class="main" data-do="pub">${SB.url ? "发布给球友" : "预览效果"}</button></div>` : "";
+  }, ledger2 = function() {
+    const md = (d) => day(d).slice(5).replace("-", "");
+    const rows = D.m.filter((m) => m.acc || m.used || m.left || m.a.includes("f")).map((m) => {
+      const f = D.dates.filter((d, i) => m.a[i] === "f"), n = Math.floor(m.spent.length / 10), bad = [];
+      if (m.left !== m.acc - m.used) bad.push("剩余 ≠ 累计 − 已兑换");
+      if (m.used !== f.length) bad.push("已兑换 " + m.used + "，打卡里免费 " + f.length + " 次");
+      if (m.left < 0) bad.push("券用超了");
+      return { m, f, n, bad };
+    }).sort((a, b) => b.bad.length - a.bad.length || b.m.left - a.m.left);
+    const one = (r) => `<details><summary>${r.bad.length ? "⚠️ " : ""}${esc(r.m.name)} · 剩 ${r.m.left} 张（得 ${r.m.acc} / 用 ${r.m.used}）</summary><small>${r.bad.map(esc).join("；") || "账目一致"}<br>免费场次：${r.f.map(md).join(" · ") || "无"}<br>${Array.from({ length: r.n }, (_, k) => "券" + (k + 1) + "：" + r.m.spent.slice(k * 10, k * 10 + 10).map(md).join(" · ")).join("<br>")}${r.m.acc > r.n ? "<br>另有 " + (r.m.acc - r.n) + " 张没有对应的 10 场明细（历史发放或手动赠送）" : ""}</small></details>`;
+    const has = rows.filter((r) => r.m.left > 0 || r.bad.length), rest = rows.filter((r) => !has.includes(r));
+    return card(`券账本 · ${rows.filter((r) => r.m.left > 0).length} 人有券 · ${rows.filter((r) => r.bad.length).length} 人账目异常`, has.map(one).join("") + (rest.length ? `<details><summary>已用完的 ${rest.length} 人</summary>${rest.map(one).join("")}</details>` : ""));
+  }, draw2 = function() {
+    $("#v").innerHTML = { home: home2, mine: mine2, adm: adm2 }[view]() + bar2();
+    document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("main", b.dataset.v === view));
+  }, use2 = function(d) {
+    D = d;
+    init(D);
+    clean = sig();
+    pick2(D.dates.at(-1));
+  }, setMark2 = function(k, c) {
+    const i = D.dates.indexOf(sel), m = D.m[k], o = m.a[i];
+    m.a = m.a.slice(0, i) + c + m.a.slice(i + 1);
+    m.total += came(c) - came(o);
+    const f = (c === "f") - (o === "f");
+    m.used += f;
+    m.left -= f;
+    D.totals[sel] = count(i) + guests;
+  }, match2 = function(text) {
+    let L = text.split("\n").map((x) => x.trim()).filter(Boolean);
+    const num = /^\d+\s*[.、．)）]\s*/;
+    if (L.some((x) => num.test(x))) L = L.filter((x) => num.test(x));
+    const i = D.dates.indexOf(sel), norm = (x) => x.toLowerCase().replace(/\s/g, "");
+    let hit = 0, g = 0;
+    miss = [];
+    L.forEach((line) => {
+      let x = line.replace(num, "");
+      if (!x || x.startsWith("#")) return;
+      const plus = x.match(/[+＋]\s*(\d+)/);
+      if (plus) {
+        g += +plus[1];
+        x = x.replace(plus[0], "");
+      }
+      const q = norm(x);
+      if (!q) return;
+      let k = D.m.findIndex((m) => norm(m.name) === q);
+      if (k < 0) {
+        const c = D.m.map((m, k2) => [k2, norm(m.name)]).filter((c2) => c2[1].length > 1 && q.startsWith(c2[1]));
+        if (c.length) k = c.sort((a, b) => b[1].length - a[1].length)[0][0];
+      }
+      if (k < 0) miss.push(x.trim());
+      else {
+        hit++;
+        if (D.m[k].a[i] === ".") setMark2(k, "1");
+      }
+    });
+    guests += g;
+    D.totals[sel] = count(i) + guests;
+    msg = `识别到 ${hit} 人，待确认 ${miss.length} 人` + (g ? `，带人 ${g} 位已计入非群友` : "");
+  };
+  var home = home2, ratio = ratio2, mine = mine2, pick = pick2, adm = adm2, detail = detail2, bar = bar2, ledger = ledger2, draw = draw2, use = use2, setMark = setMark2, match = match2;
+  const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  let view = "home", D = null, B = null, M = [], me = null, token = "", sel = 0, guests = 0, msg = "", loading = !!SB.url, ask = "", clean = "", miss = [], amsg = "", cmsg = "", who = -1, cand = [], range = "m", month = "";
+  const call = async (path, body) => {
+    const r = await fetch(SB.url + path, { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json", ...token && { Authorization: "Bearer " + token } }, body: JSON.stringify(body) });
+    if (!r.ok) throw Error("请求失败（" + r.status + "）");
+    const t = await r.text();
+    return t ? JSON.parse(t) : null;
+  };
+  const rpc = (f, b = {}) => call("/rest/v1/rpc/" + f, b);
+  const nm = (t) => t.split(/( · | × )/).map((x) => {
+    var _a;
+    return esc(x) + (((_a = B == null ? void 0 : B.sex) == null ? void 0 : _a[x]) || "");
+  }).join("");
+  const face = (s, i, z = 44) => `<i class="face" style="width:${z}px;height:${z}px;background:${C[i % 4]}">${esc([...s][0] || "")}</i>`;
+  const card = (t, h, c = "") => `<section class="${c}"><h2>${t}</h2>${h || "<small>还在等第一位</small>"}</section>`;
+  const bars = (a) => {
+    const x = Math.max(1, ...a.map((v) => v[1]));
+    return `<div class="bars">${a.map((v, i) => `<div><b>${v[1]}</b><s style="height:${v[1] / x * 90 + 4}px;background:${C[i % 6]}"></s><small>${v[0].includes("-") ? +v[0].slice(5) + "月" : v[0]}</small></div>`).join("")}</div>`;
+  };
+  const list = (a, u) => a.map((v, i) => `<div class="row">${face(v[0].split(" · ").at(-1), i, 30)}<span>${nm(v[0])}</span><b>${v[1]}${u}</b></div>`).join("");
+  const podium = (a) => a.length ? `<div class="pod">${[1, 0, 2].map((i) => a[i] ? `<div>${face(a[i][0], i + 1, i ? 44 : 58)}<span>${nm(a[i][0])}</span><s style="height:${[66, 46, 32][i]}px">${a[i][1]}</s></div>` : "<div></div>").join("")}</div>` + list(a.slice(3), "场") : "";
+  const RN = { m: "本月", q: "近 3 个月", h: "近半年", y: "今年" };
+  const count = (i) => D.m.filter((m) => came(m.a[i])).length;
+  const sig = () => JSON.stringify([D.m.map((m) => [m.name, m.acc, m.left, D.dates.map((d, i) => m.a[i] === "." ? "" : d + m.a[i]).join("")]), Object.entries(D.totals).filter((x) => x[1] > 0).sort()]);
+  async function act(t) {
+    var _a;
+    const k = t.dataset.do, v = (id) => $("#" + id).value.trim();
+    msg = "";
+    amsg = "";
+    cmsg = "";
+    if (k === "pickme") {
+      const q = t.dataset.n;
+      cand = [];
+      me = SB.url ? await rpc("get_member", { n: q }) : (_a = M.find((x) => x.name === q)) == null ? void 0 : _a.data;
+    }
+    if (k === "find") {
+      const q = v("q"), low = q.toLowerCase(), get = async (n) => {
+        var _a2;
+        return SB.url ? await rpc("get_member", { n }) : (_a2 = M.find((x) => x.name === n)) == null ? void 0 : _a2.data;
+      };
+      cand = [];
+      me = null;
+      let found = [];
+      if (q) {
+        if (SB.url) {
+          try {
+            found = await rpc("search_member", { n: q });
+          } catch (e) {
+            found = [q];
+          }
+        } else found = M.map((x) => x.name).filter((n) => n === q || (q.length > 1 || q.charCodeAt(0) > 127) && n.toLowerCase().includes(low)).slice(0, 5);
+      }
+      if (found.includes(q)) me = await get(q);
+      else if (found.length === 1) me = await get(found[0]);
+      else cand = found;
+      if (!me && !cand.length) msg = SB.url || M.length ? "没找到，换个关键字试试" : "预览模式请先在群主入口载入数据";
+    }
+    if (k === "login") {
+      token = (await call("/auth/v1/token?grant_type=password", { email: v("em"), password: v("pw") })).access_token;
+      const r = await rpc("get_raw");
+      use2(r || { dates: [Math.floor(Date.now() / 864e5) + 25569], totals: {}, m: [] });
+    }
+    const i = D && D.dates.indexOf(sel);
+    if (k === "range") range = t.dataset.r;
+    if (k === "goto") {
+      pick2(+t.dataset.d);
+      scrollTo(0, 0);
+    }
+    if (k === "mark") {
+      setMark2(+t.dataset.k, "1");
+    }
+    if (k === "set") {
+      const m = D.m[t.dataset.k];
+      if (t.dataset.c === "f" && m.a[D.dates.indexOf(sel)] !== "f" && m.left < 1) msg = m.name + " 没有可用的券";
+      else setMark2(+t.dataset.k, t.dataset.c);
+    }
+    if (k === "match") {
+      match2($("#paste").value);
+    }
+    if (k === "add") {
+      const x = v("nm"), r = v("ref"), join = $("#now").checked;
+      if (!x || D.m.some((m) => m.name === x)) amsg = "昵称为空或已存在";
+      else {
+        D.m.push({ spent: [], grants: [], name: x, sex: v("sx"), ref: r, join: sel, total: 0, acc: 0, used: 0, left: 0, added: sel, a: ".".repeat(D.dates.length) });
+        if (join) setMark2(D.m.length - 1, "1");
+        amsg = "已添加 " + x + (join ? "，并加入本场" : "") + (r && !D.m.some((m) => m.name === r) ? "。邀请人不在名单里，不会计入拉新" : "");
+      }
+    }
+    if (k === "who") who = +t.dataset.k;
+    if (k === "plus" || k === "minus") {
+      const m = D.m[who];
+      if (k === "minus" && m.left < 1) cmsg = "没有可扣的券";
+      else {
+        const d = k === "plus" ? 1 : -1;
+        m.acc += d;
+        m.left += d;
+        cmsg = m.name + (d > 0 ? " 加了 1 张" : " 减了 1 张") + "，发布后生效";
+      }
+    }
+    if (k === "del") {
+      const s = t.dataset.n;
+      if (ask === s) {
+        D.m = D.m.filter((m) => m.name !== s);
+        ask = "";
+      } else ask = s;
+      who = -1;
+    }
+    if (k === "pub") {
+      award(D, Math.max(sel, ...D.dates.filter((d, i2) => D.m.some((m) => came(m.a[i2])))));
+      const p = build(D);
+      B = p.board;
+      M = p.members;
+      const done = sig();
+      if (SB.url) {
+        await rpc("publish", { r: D, b: B, ms: M });
+        clean = done;
+        msg = "已发布";
+        if (me) me = await rpc("get_member", { n: me.name });
+      } else {
+        clean = done;
+        msg = "已更新预览，去“榜单”查看";
+      }
+    }
+    if (k === "save") {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(D)]));
+      a.download = "data.json";
+      a.click();
+    }
+  }
+  const fail = (e) => {
+    msg = e.message;
+    draw2();
+  };
+  document.addEventListener("click", (e) => {
+    var _a;
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.v) {
+      view = t.dataset.v;
+      msg = "";
+      if (!SB.url && D) {
+        const p = build(D);
+        B = p.board;
+        M = p.members;
+        if (me) me = (_a = M.find((x) => x.name === me.name)) == null ? void 0 : _a.data;
+      }
+      draw2();
+    } else act(t).then(draw2, fail);
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "cq") {
+      const q2 = e.target.value.trim().toLowerCase();
+      $("#cfound").innerHTML = q2 ? D.m.map((m, k) => [m, k]).filter((x) => x[0].name.toLowerCase().includes(q2)).slice(0, 8).map((x) => `<button data-do="who" data-k="${x[1]}">${esc(x[0].name)}</button>`).join("") : "";
+    }
+    if (e.target.id !== "find") return;
+    const q = e.target.value.trim().toLowerCase(), i = D.dates.indexOf(sel);
+    $("#found").innerHTML = q ? D.m.map((m, k) => [m, k]).filter((x) => x[0].a[i] === "." && x[0].name.toLowerCase().includes(q)).slice(0, 8).map((x) => `<button data-do="mark" data-k="${x[1]}">+ ${esc(x[0].name)}</button>`).join("") : "";
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.miss !== void 0 && t.value) {
+      const v = t.value;
+      if (v === "g") {
+        guests++;
+        D.totals[sel] = count(D.dates.indexOf(sel)) + guests;
+      } else if (v !== "x" && D.m[v].a[D.dates.indexOf(sel)] === ".") setMark2(+v, "1");
+      miss.splice(+t.dataset.miss, 1);
+      draw2();
+      return;
+    }
+    if (t.id === "file" && t.files[0]) t.files[0].text().then((s) => {
+      use2(JSON.parse(s));
+      if (SB.url) clean = "";
+      const p = build(D);
+      B = p.board;
+      M = p.members;
+      const bad = D.m.filter((m) => m.total !== [...m.a].filter(came).length).length;
+      msg = "已载入 " + D.m.length + " 人、" + D.dates.length + " 场，总场次不一致 " + bad + " 人";
+      draw2();
+    }).catch(fail);
+    if (t.id === "month") {
+      month = t.value;
+      draw2();
+    }
+    if (t.id === "day" && t.value) {
+      pick2(Date.parse(t.value) / 864e5 + 25569);
+      draw2();
+    }
+    if (t.id === "guest") {
+      guests = Math.max(0, +t.value || 0);
+      D.totals[sel] = count(D.dates.indexOf(sel)) + guests;
+      draw2();
+    }
+  });
+  draw2();
+  if (SB.url) rpc("get_board").then((b) => {
+    B = b;
+    loading = false;
+    draw2();
+  }).catch((e) => {
+    loading = false;
+    msg = "读取数据失败：" + e.message + "，换个网络再打开试试";
+    draw2();
+  });
+}
 </script></body></html>
